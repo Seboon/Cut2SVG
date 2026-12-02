@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+help/build/
+dist/
+.DS_Store

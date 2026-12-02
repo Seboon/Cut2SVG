@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ExportDialogBase</class>
+ <widget class="QDialog" name="ExportDialogBase">
+  <property name="windowTitle">
+   <string>Export as SVG with Cut Vectors</string>
+  </property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <widget class="QLabel" name="introLabel">
+     <property name="text">
+      <string>The vector layers of the checked maps are cut by the frame of the map (and by its clipping shape or atlas feature) before the export, so that nothing goes beyond the frame in the SVG file. The project and the layout are not changed.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QFormLayout" name="destinationLayout">
+     <item row="0" column="0">
+      <widget class="QLabel" name="destinationLabel">
+       <property name="text">
+        <string>SVG file:</string>
+       </property>
+       <property name="buddy">
+        <cstring>destinationEdit</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <layout class="QHBoxLayout" name="destinationRow">
+       <item>
+        <widget class="QLineEdit" name="destinationEdit">
+         <property name="minimumSize">
+          <size>
+           <width>300</width>
+           <height>0</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="destinationButton">
+         <property name="toolTip">
+          <string>Choose the destination</string>
+         </property>
+         <property name="text">
+          <string>…</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLabel" name="atlasLabel">
+       <property name="text">
+        <string>One SVG file per atlas feature, named with the file name expression of the atlas.</string>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="mapsGroup">
+     <property name="title">
+      <string>Maps to cut</string>
+     </property>
+     <layout class="QVBoxLayout" name="mapsLayout">
+      <item>
+       <widget class="QListWidget" name="mapsList">
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>110</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="optionsGroup">
+     <property name="title">
+      <string>SVG options</string>
+     </property>
+     <layout class="QVBoxLayout" name="optionsLayout">
+      <item>
+       <widget class="QCheckBox" name="groupLayersBox">
+        <property name="text">
+         <string>Export map layers as SVG groups</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="forceVectorBox">
+        <property name="text">
+         <string>Always export as vectors</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="metadataBox">
+        <property name="text">
+         <string>Export RDF metadata (title, author, etc.)</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="simplifyBox">
+        <property name="text">
+         <string>Simplify geometries to reduce output file size</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="disableTilesBox">
+        <property name="text">
+         <string>Disable tiled raster layer exports</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="cropBox">
+        <property name="text">
+         <string>Crop to content</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QFormLayout" name="textLayout">
+        <item row="0" column="0">
+         <widget class="QLabel" name="textLabel">
+          <property name="text">
+           <string>Text export:</string>
+          </property>
+          <property name="buddy">
+           <cstring>textCombo</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QComboBox" name="textCombo"/>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="saveLayersBox">
+     <property name="toolTip">
+      <string>Writes the cut layers to a GeoPackage next to the SVG file (one table per map and layer), to check or reuse them.</string>
+     </property>
+     <property name="text">
+      <string>Also save the cut layers in a GeoPackage</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="openBox">
+     <property name="text">
+      <string>Open the file after export</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Help|QDialogButtonBox::Ok</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>buttonBox</sender>
+   <signal>rejected()</signal>
+   <receiver>ExportDialogBase</receiver>
+   <slot>reject()</slot>
+  </connection>
+ </connections>
+</ui>
