@@ -1,0 +1,26 @@
+.wy-side-nav-search > a img.logo,
+.wy-side-nav-search .wy-dropdown > a img.logo,
+.wy-side-nav-search img.logo {
+    width: 64px !important;
+    height: 64px !important;
+}
+
+/* before / after pairs of pictures */
+.wy-table-responsive table.pairs td,
+.wy-table-responsive table.pairs th {
+    white-space: normal !important;
+    vertical-align: top;
+    background: none !important;
+    border: none !important;
+    padding: 4px 10px 4px 0;
+}
+.wy-table-responsive table.pairs {
+    border: none !important;
+    width: 100%;
+    table-layout: fixed;
+}
+.wy-table-responsive table.pairs tr { background: none !important; }
+table.pairs figure, table.pairs .figure { margin: 0 0 12px 0; }
+table.pairs img { width: 100% !important; height: auto; border: 1px solid #d0d0d0; }
+table.pairs .caption, table.pairs figcaption { font-size: 90%; margin-top: 4px; }
+figure > img, .figure > img { border: 1px solid #d0d0d0; }

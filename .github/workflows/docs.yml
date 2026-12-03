@@ -1,0 +1,46 @@
+# Publish the Cut 2 SVG documentation (French + English) on GitHub Pages:
+# https://seboon.github.io/Cut2SVG/
+# One-time setup in the repository: Settings > Pages > Source: "GitHub Actions".
+name: Documentation
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["**/help/**", "**/metadata.txt", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  HELP_DIR: help
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ${{ env.HELP_DIR }}/requirements.txt
+      - run: python make_release.py --doc-only
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.HELP_DIR }}/build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

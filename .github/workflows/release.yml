@@ -1,0 +1,97 @@
+# Publish a version when a GitHub release is published:
+#   1. build the package (documentation included) with make_release.py,
+#   2. check it with Bandit and detect-secrets (the blocking checks of plugins.qgis.org),
+#   3. attach the zip to the GitHub release,
+#   4. upload it to the official QGIS plugin repository (plugins.qgis.org).
+#
+# It can also be run by hand (Actions > Release > Run workflow) for a release that
+# already exists, for example to attach the missing zip to an older release: give its
+# tag, and leave "Also upload to plugins.qgis.org" unchecked if that version is
+# already published there.
+#
+# One-time setup:
+#   - on plugins.qgis.org, open the page of the plugin, "Tokens" tab, and create a token;
+#   - in this repository: Settings > Secrets and variables > Actions > New repository secret,
+#     name QGIS_PLUGIN_TOKEN, value: the token.
+# Without the secret, the upload to plugins.qgis.org is skipped.
+#
+# The release tag must be the version of metadata.txt (e.g. 1.2 or v1.2).
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of an existing release (e.g. 1.1)"
+        required: true
+      upload:
+        description: "Also upload to plugins.qgis.org"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: Cut2SVG
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      UPLOAD: ${{ github.event_name == 'release' || inputs.upload }}
+    steps:
+      # the code of the tag itself, so that the zip matches the release
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r help/requirements.txt
+
+      - name: Check the tag against metadata.txt
+        id: version
+        run: |
+          VERSION=$(python -c "import configparser; c=configparser.ConfigParser(interpolation=None); c.read('metadata.txt', encoding='utf-8'); print(c['general']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Tag $TAG does not match version=$VERSION in metadata.txt"
+            exit 1
+          fi
+
+      - run: python make_release.py
+
+      - name: Security scan of the package
+        run: |
+          pip install bandit detect-secrets
+          mkdir -p /tmp/scan && unzip -q "dist/${PACKAGE}_${{ steps.version.outputs.version }}.zip" -d /tmp/scan
+          bandit -r "/tmp/scan/${PACKAGE}" -q
+          detect-secrets scan --all-files "/tmp/scan/${PACKAGE}" > /tmp/secrets.json
+          python -c "import json,sys; r=json.load(open('/tmp/secrets.json'))['results']; print(r or 'no secret'); sys.exit(1 if r else 0)"
+
+      - name: Attach the zip to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "dist/${PACKAGE}_${{ steps.version.outputs.version }}.zip" --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}_${{ steps.version.outputs.version }}
+          path: dist/*.zip
+
+      - name: Upload to plugins.qgis.org
+        if: env.UPLOAD == 'true'
+        env:
+          QGIS_PLUGIN_TOKEN: ${{ secrets.QGIS_PLUGIN_TOKEN }}
+        run: |
+          if [ -z "$QGIS_PLUGIN_TOKEN" ]; then
+            echo "::warning::No QGIS_PLUGIN_TOKEN secret: upload the zip to plugins.qgis.org by hand"
+            exit 0
+          fi
+          curl --fail-with-body -sS \
+            -A "Mozilla/5.0 (compatible; ${PACKAGE}-release)" \
+            -H "Authorization: Bearer ${QGIS_PLUGIN_TOKEN}" \
+            -F "package=@dist/${PACKAGE}_${{ steps.version.outputs.version }}.zip" \
+            "https://plugins.qgis.org/plugins/api/${PACKAGE}/version/add/"
