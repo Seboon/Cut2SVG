@@ -43,10 +43,10 @@ jobs:
       UPLOAD: ${{ github.event_name == 'release' || inputs.upload }}
     steps:
       # the code of the tag itself, so that the zip matches the release
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r help/requirements.txt
@@ -76,7 +76,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" "dist/${PACKAGE}_${{ steps.version.outputs.version }}.zip" --clobber
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PACKAGE }}_${{ steps.version.outputs.version }}
           path: dist/*.zip
