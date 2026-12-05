@@ -25,7 +25,8 @@ about=When a print layout is exported to SVG, QGIS writes the vector features wh
     - styles, labels, map themes and locked layers kept; the project and the layout are not changed
     - same SVG options as the native export; optional GeoPackage of the cut layers
     - French and English interface and user guide
-    Compatible with QGIS 3.22+ and QGIS 4. No external dependency.
+    Compatible with QGIS 3.22+ and QGIS 4. No external dependency. 
+    Plugin help also in the QGIS Help ‣ Plugins menu
 
 tracker=https://github.com/Seboon/Cut2SVG/issues
 repository=https://github.com/Seboon/Cut2SVG
